@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoLux — Venta de Autos con Pix</title>
+<style>
+  :root{
+    --bg:#0b0d10;
+    --bg-2:#12161c;
+    --card:#161b22;
+    --border:#232a33;
+    --text:#e6edf3;
+    --muted:#8b949e;
+    --accent:#00d1b2;
+    --accent-2:#00b894;
+    --danger:#ff6b6b;
+    --gold:#d4af37;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 32px;
+    background:rgba(11,13,16,.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .logo{
+    font-size:1.4rem;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(90deg,var(--accent),var(--gold));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  nav a{color:var(--muted);margin-left:24px;font-size:.95rem;transition:.2s}
+  nav a:hover{color:var(--accent)}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:72px 32px 56px;
+    text-align:center;
+    background:radial-gradient(circle at 50% 0%,rgba(0,209,178,.12),transparent 60%);
+  }
+  .hero h1{font-size:2.6rem;font-weight:800;margin-bottom:12px}
+  .hero h1 span{
+    background:linear-gradient(90deg,var(--accent),var(--gold));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero p{color:var(--muted);font-size:1.1rem;max-width:640px;margin:0 auto}
+
+  /* ---------- FILTROS ---------- */
+  .filtros{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    padding:24px 16px;
+  }
+  .filtro{
+    padding:9px 20px;border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--bg-2);color:var(--muted);
+    cursor:pointer;font-size:.9rem;transition:.2s;
+  }
+  .filtro:hover{border-color:var(--accent);color:var(--text)}
+  .filtro.activo{
+    background:var(--accent);color:#04130f;
+    border-color:var(--accent);font-weight:700;
+  }
+
+  /* ---------- GRID ---------- */
+  .catalogo{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+    gap:24px;
+    padding:16px 32px 80px;
+    max-width:1400px;margin:0 auto;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    transition:.25s;
+  }
+  .card:hover{
+    transform:translateY(-6px);
+    border-color:var(--accent);
+    box-shadow:0 12px 32px rgba(0,209,178,.15);
+  }
+  .card img{
+    width:100%;height:190px;object-fit:cover;
+    display:block;background:#0a0d11;
+  }
+  .card-body{padding:16px 18px 20px;display:flex;flex-direction:column;flex:1}
+  .badge{
+    align-self:flex-start;
+    font-size:.68rem;font-weight:700;letter-spacing:.6px;
+    text-transform:uppercase;
+    padding:3px 9px;border-radius:6px;
+    margin-bottom:8px;
+  }
+  .badge.deportivo{background:rgba(255,80,80,.15);color:#ff7b7b}
+  .badge.lujo{background:rgba(212,175,55,.15);color:var(--gold)}
+  .badge.clase-media{background:rgba(0,209,178,.15);color:var(--accent)}
+  .badge.economico{background:rgba(110,140,255,.15);color:#8fa6ff}
+
+  .card h3{font-size:1.05rem;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:.86rem;flex:1;margin-bottom:14px}
+  .precio{
+    font-size:1.35rem;font-weight:800;color:var(--accent);
+    margin-bottom:14px;
+  }
+  .precio small{font-size:.75rem;color:var(--muted);font-weight:400}
+  .btn-pix{
+    width:100%;padding:11px;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    border:none;border-radius:10px;
+    color:#04130f;font-weight:700;font-size:.95rem;
+    cursor:pointer;transition:.2s;
+  }
+  .btn-pix:hover{filter:brightness(1.1);transform:scale(1.02)}
+  .btn-pix:active{transform:scale(.98)}
+
+  /* ---------- MODAL PIX ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .overlay.show{display:flex}
+  .modal{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:28px;
+    width:100%;max-width:420px;
+    text-align:center;
+    animation:pop .25s ease;
+  }
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal h2{font-size:1.25rem;margin-bottom:6px}
+  .modal .resumen{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+  .qr-wrap{
+    background:#fff;border-radius:12px;padding:12px;
+    display:inline-block;margin-bottom:14px;
+  }
+  .qr-wrap img{display:block;width:220px;height:220px}
+  .copia-cola{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 12px;
+    color:var(--muted);
+    font-size:.72rem;
+    font-family:monospace;
+    resize:none;
+    margin-bottom:10px;
+  }
+  .btn-copiar{
+    width:100%;padding:10px;
+    background:var(--bg-2);
+    border:1px solid var(--accent);
+    border-radius:10px;
+    color:var(--accent);
+    font-weight:600;cursor:pointer;
+    margin-bottom:8px;transition:.2s;
+  }
+  .btn-copiar:hover{background:rgba(0,209,178,.1)}
+  .aviso{color:var(--muted);font-size:.78rem;margin:8px 0}
+  .cerrar{
+    width:100%;padding:9px;
+    background:transparent;border:1px solid var(--border);
+    border-radius:10px;color:var(--muted);
+    cursor:pointer;transition:.2s;
+  }
+  .cerrar:hover{border-color:var(--danger);color:var(--danger)}
+  .sim-banner{
+    background:rgba(212,175,55,.12);
+    border:1px solid rgba(212,175,55,.4);
+    color:var(--gold);
+    font-size:.75rem;
+    padding:8px 10px;border-radius:8px;
+    margin-bottom:14px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    border-top:1px solid var(--border);
+    padding:28px 32px;
+    text-align:center;color:var(--muted);font-size:.85rem;
+  }
+  footer strong{color:var(--accent)}
+
+  @media(max-width:640px){
+    header{padding:14px 18px}
+    nav a{margin-left:14px;font-size:.85rem}
+    .hero{padding:48px 18px 36px}
+    .hero h1{font-size:1.9rem}
+    .catalogo{padding:16px 18px 60px;grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="logo">AUTOLUX</div>
+  <nav>
+    <a href="#catalogo">Catálogo</a>
+    <a href="#pago">Pago Pix</a>
+  </nav>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <h1>Encuentra tu próximo <span>auto</span></h1>
+  <p>Deportivos, lujo, clase media y económicos. Paga de forma instantánea con <strong>Pix</strong>.</p>
+</section>
+
+<!-- ================= FILTROS ================= -->
+<div class="filtros" id="filtros">
+  <button class="filtro activo" data-cat="todos">Todos</button>
+  <button class="filtro" data-cat="deportivo">Deportivos</button>
+  <button class="filtro" data-cat="lujo">Lujo</button>
+  <button class="filtro" data-cat="clase-media">Clase Media</button>
+  <button class="filtro" data-cat="economico">Económicos</button>
+</div>
+
+<!-- ================= CATÁLOGO ================= -->
+<main class="catalogo" id="catalogo"></main>
+
+<!-- ================= MODAL PIX ================= -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div id="simBanner" class="sim-banner" style="display:none">
+      Modo simulación: el backend no respondió. QR de prueba generado.
+    </div>
+    <h2>Pagar con Pix</h2>
+    <p class="resumen" id="resumen"></p>
+
+    <div class="qr-wrap">
+      <img id="qrImg" alt="QR Code Pix">
+    </div>
+
+    <textarea class="copia-cola" id="copiaCola" rows="3" readonly></textarea>
+    <button class="btn-copiar" id="btnCopiar">📋 Copiar código Pix</button>
+    <p class="aviso">Escanea el QR o usa el código "copia e cola" en tu banco.</p>
+    <p class="aviso" id="expiracion"></p>
+    <button class="cerrar" id="btnCerrar">Cerrar</button>
+  </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <p>© 2026 <strong>AUTOLUX</strong> — Pagos seguros vía Pix</p>
+</footer>
+
+<script>
+/* ============================================================
+   CATÁLOGO DE AUTOS (edita libremente)
+   ============================================================ */
+const AUTOS = [
+  // ---------- DEPORTIVOS ----------
+  {
+    id: 1, categoria: "deportivo", modelo: "Porsche 911 Carrera",
+    precio: 150000, descripcion: "Biplaza, 385 CV, 0-100 km/h en 4.2 s.",
+    imagen: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&q=80"
+  },
+  {
+    id: 2, categoria: "deportivo", modelo: "Ferrari F8 Tributo",
+    precio: 320000, descripcion: "V8 biturbo, 720 CV, aerodinámica de competición.",
+    imagen: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80"
+  },
+  {
+    id: 3, categoria: "deportivo", modelo: "Ford Mustang GT",
+    precio: 85000, descripcion: "V8 5.0, 450 CV, icono americano.",
+    imagen: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=600&q=80"
+  },
+
+  // ---------- LUJO ----------
+  {
+    id: 4, categoria: "lujo", modelo: "Mercedes-Benz S-Class",
+    precio: 180000, descripcion: "Sedán insignia, cuero Nappa, piloto automático.",
+    imagen: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=600&q=80"
+  },
+  {
+    id: 5, categoria: "lujo", modelo: "BMW Serie 7",
+    precio: 165000, descripcion: "Lujo alemán, motor V8, suspensión adaptativa.",
+    imagen: "https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&q=80"
+  },
+  {
+    id: 6, categoria: "lujo", modelo: "Range Rover Autobiography",
+    precio: 210000, descripcion: "SUV premium, tracción 4x4, interior de cuero.",
+    imagen: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=600&q=80"
+  },
+
+  // ---------- CLASE MEDIA ----------
+  {
+    id: 7, categoria: "clase-media", modelo: "Toyota Corolla 2024",
+    precio: 28000, descripcion: "Sedán confiable, híbrido, bajo consumo.",
+    imagen: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=600&q=80"
+  },
+  {
+    id: 8, categoria: "clase-media", modelo: "Honda Civic",
+    precio: 26000, descripcion: "Sedán deportivo, motor turbo 1.5.",
+    imagen: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=600&q=80"
+  },
+  {
+    id: 9, categoria: "clase-media", modelo: "Volkswagen Jetta",
+    precio: 24000, descripcion: "Compacto alemán, equilibrado y elegante.",
+    imagen: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=600&q=80"
+  },
+
+  // ---------- ECONÓMICOS ----------
+  {
+    id: 10, categoria: "economico", modelo: "Fiat Mobi",
+    precio: 12000, descripcion: "Compacto urbano, económico y ágil.",
+    imagen: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=600&q=80"
+  },
+  {
+    id: 11, categoria: "economico", modelo: "Renault Kwid",
+    precio: 11500, descripcion: "SUV compacto, ideal para ciudad.",
+    imagen: "https://images.unsplash.com/photo-1550355291-bbee04a92027?w=600&q=80"
+  },
+  {
+    id: 12, categoria: "economico", modelo: "Chevrolet Onix",
+    precio: 15000, descripcion: "Sedán popular, bajo mantenimiento.",
+    imagen: "https://images.unsplash.com/photo-1493238792000-8113da705763?w=600&q=80"
+  }
+];
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const formatoBRL = n =>
+  "R$ " + n.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+const nombreCategoria = {
+  "deportivo": "Deportivo",
+  "lujo": "Lujo",
+  "clase-media": "Clase Media",
+  "economico": "Económico"
+};
+
+/* ============================================================
+   RENDER DEL CATÁLOGO
+   ============================================================ */
+const catalogoEl = document.getElementById("catalogo");
+
+function renderCatalogo(categoria = "todos") {
+  const lista = categoria === "todos"
+    ? AUTOS
+    : AUTOS.filter(a => a.categoria === categoria);
+
+  catalogoEl.innerHTML = lista.map(auto => `
+    <article class="card">
+      <img src="${auto.imagen}" alt="${auto.modelo}" loading="lazy"
+           onerror="this.src='https://via.placeholder.com/600x400/161b22/00d1b2?text=${encodeURIComponent(auto.modelo)}'">
+      <div class="card-body">
+        <span class="badge ${auto.categoria}">${nombreCategoria[auto.categoria]}</span>
+        <h3>${auto.modelo}</h3>
+        <p>${auto.descripcion}</p>
+        <div class="precio">${formatoBRL(auto.precio)} <small>Pix</small></div>
+        <button class="btn-pix" data-id="${auto.id}">Pagar con Pix</button>
+      </div>
+    </article>
+  `).join("");
+
+  // Asignar eventos a botones
+  document.querySelectorAll(".btn-pix").forEach(btn => {
+    btn.addEventListener("click", () => iniciarPix(Number(btn.dataset.id)));
+  });
+}
+
+/* ============================================================
+   FILTROS
+   ============================================================ */
+document.querySelectorAll(".filtro").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filtro").forEach(b => b.classList.remove("activo"));
+    btn.classList.add("activo");
+    renderCatalogo(btn.dataset.cat);
+  });
+});
+
+/* ============================================================
+   PAGO PIX
+   ============================================================ */
+const overlay   = document.getElementById("overlay");
+const resumenEl = document.getElementById("resumen");
+const qrImg     = document.getElementById("qrImg");
+const copiaEl   = document.getElementById("copiaCola");
+const expEl     = document.getElementById("expiracion");
+const simBanner = document.getElementById("simBanner");
+
+async function iniciarPix(autoId) {
+  const auto = AUTOS.find(a => a.id === autoId);
+  if (!auto) return;
+
+  resumenEl.textContent = `${auto.modelo} — ${formatoBRL(auto.precio)}`;
+  expEl.textContent = "";
+  copiaEl.value = "";
+  qrImg.src = "";
+  simBanner.style.display = "none";
+  overlay.classList.add("show");
+
+  try {
+    // Llamada al backend que crea la cobrança Pix
+    const resp = await fetch("/api/crear-pix", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ autoId: auto.id })
+    });
+
+    if (!resp.ok) throw new Error("Backend error " + resp.status);
+
+    const data = await resp.json();
+    // El backend debe devolver { qrCode, payload, expiracion }
+    mostrarPix({
+      qrCode: data.qrCode,
+      payload: data.payload,
+      expiracion: data.expiracion
+    });
+
+  } catch (err) {
+    console.warn("Backend no disponible, usando simulación:", err);
+    simularPix(auto);
+  }
+}
+
+function mostrarPix({ qrCode, payload, expiracion }) {
+  qrImg.src = qrCode;
+  copiaEl.value = payload;
+  if (expiracion) {
+    expEl.textContent = "Este QR expira el " + new Date(expiracion).toLocaleString("es-BR");
+  }
+}
+
+function simularPix(auto) {
+  simBanner.style.display = "block";
+
+  // Generamos un payload ficticio tipo Pix (solo demo)
+  const fakePayload =
+    "00020126BR.GOV.BCB.PIX0136demo-" +
+    auto.id +
+    "-" +
+    Date.now() +
+    "5204000053039865802BR5913AUTOLUX6009SAO PAULO62070503***6304DEMO";
+
+  // Generamos un QR real apuntando al payload (servicio público gratuito)
+  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+                encodeURIComponent(fakePayload);
+
+  mostrarPix({
+    qrCode: qrUrl,
+    payload: fakePayload,
+    expiracion: new Date(Date.now() + 30 * 60 * 1000).toISOString()
+  });
+}
+
+/* ============================================================
+   MODAL — EVENTOS
+   ============================================================ */
+document.getElementById("btnCerrar").addEventListener("click", () => {
+  overlay.classList.remove("show");
+});
+
+overlay.addEventListener("click", e => {
+  if (e.target === overlay) overlay.classList.remove("show");
+});
+
+document.getElementById("btnCopiar").addEventListener("click", async () => {
+  if (!copiaEl.value) return;
+  try {
+    await navigator.clipboard.writeText(copiaEl.value);
+    const btn = document.getElementById("btnCopiar");
+    const original = btn.textContent;
+    btn.textContent = "✅ Código copiado";
+    setTimeout(() => (btn.textContent = original), 1800);
+  } catch {
+    copiaEl.select();
+    document.execCommand("copy");
+  }
+});
+
+/* ============================================================
+   INICIALIZAR
+   ============================================================ */
+renderCatalogo("todos");
+</script>
+</body>
+</html>
