@@ -1,0 +1,21 @@
+{
+  "name": "pasarela-pago-pix-brazil",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/charlysdark22/Pasarela-pago-Pix-brazil.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/charlysdark22/Pasarela-pago-Pix-brazil/issues"
+  },
+  "homepage": "https://github.com/charlysdark22/Pasarela-pago-Pix-brazil#readme"
+}
