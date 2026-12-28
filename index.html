@@ -38,7 +38,9 @@
   .logo{
     font-size:1.4rem;font-weight:800;letter-spacing:1px;
     background:linear-gradient(90deg,var(--accent),var(--gold));
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
   }
   nav a{color:var(--muted);margin-left:24px;font-size:.95rem;transition:.2s}
   nav a:hover{color:var(--accent)}
@@ -51,8 +53,10 @@
   }
   .hero h1{font-size:2.6rem;font-weight:800;margin-bottom:12px}
   .hero h1 span{
-    background:linear-gradient(90deg,var(--accent),var(--gold));
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+   background: linear-gradient(90deg, var(--accent), var(--gold));
+   -webkit-background-clip: text;
+   background-clip: text;
+   -webkit-text-fill-color: transparent;
   }
   .hero p{color:var(--muted);font-size:1.1rem;max-width:640px;margin:0 auto}
 
